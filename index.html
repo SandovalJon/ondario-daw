@@ -14,7 +14,7 @@
 </head>
 <body>
   <header class="mandos">
-    <div class="marca"><h1>Estanque</h1><span id="version">v0.5.1</span></div>
+    <div class="marca"><h1>Estanque</h1><span id="version">v0.6.0</span></div>
     <div class="grupo transporte">
       <button id="tocar" class="principal" type="button" aria-label="Tocar" title="Tocar o parar (espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-tocar" d="M7 4.5v15l12.5-7.5z"/><path class="i-parar" d="M6 6h12v12H6z"/></svg></button>
       <button id="grabar" type="button" aria-pressed="false" aria-label="Grabar gotas" title="Grabar: las gotas que tires se repiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg></button>
@@ -35,33 +35,51 @@
   <main>
     <canvas id="escena" tabindex="0" role="application" aria-label="Estanque. N elige el siguiente objeto, flechas lo mueven, Suprimir lo quita, Intro pone uno nuevo."></canvas>
     <div id="orilla" aria-hidden="true"></div>
+    <div id="diana" aria-hidden="true" hidden></div>
+    <div id="tarjeta" hidden>
+      <p id="paso" aria-live="polite"></p>
+      <div class="botones" id="respuestas"></div>
+    </div>
     <p id="ayuda"></p>
     <div id="eleccion" hidden>
       <strong id="que"></strong>
-      <label class="de-boya">Fuerza <input id="fuerza" type="range" min="0.2" max="1" step="0.05"></label>
-      <label class="de-fuente">Cada <select id="cada"></select></label>
-      <label class="de-fuente">Llega <select id="alcance"></select></label>
-      <div class="de-fuente toca" id="toca" role="group" aria-label="Instrumentos que mueve"></div>
+      <label data-de="pez">Canta <select id="pista-pez" aria-label="Instrumento del pez"></select></label>
+      <label data-de="pez">Cada <select id="canta"></select></label>
+      <label data-de="pez">Vuelta <select id="vuelta"></select></label>
+      <label data-de="boya pez">Fuerza <input id="fuerza" type="range" min="0.2" max="1" step="0.05"></label>
+      <label data-de="remolino">Efecto <select id="efecto"></select></label>
+      <span data-de="roca">Devuelve las ondas como eco</span>
+      <label data-de="fuente">Cada <select id="cada"></select></label>
+      <label data-de="fuente">Llega <select id="alcance"></select></label>
+      <div data-de="fuente" class="toca" id="toca" role="group" aria-label="Instrumentos que mueve"></div>
       <button id="quitar" type="button">Quitar</button>
       <button id="soltar" type="button" aria-label="Cerrar">✕</button>
     </div>
   </main>
 
-  <div class="paleta" id="paleta" role="radiogroup" aria-label="Qué pones al tocar el agua"></div>
+  <div class="paleta">
+    <div id="paleta" role="radiogroup" aria-label="Qué pones al tocar el agua"></div>
+    <button id="mas-sonidos" type="button" aria-label="Añadir un instrumento o tu voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="linea" d="M12 5v14M5 12h14"/></svg>Añadir</button>
+    <button id="ajustes" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="linea" d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle class="linea" cx="16" cy="7" r="2.6"/><circle class="linea" cx="8" cy="17" r="2.6"/></svg>Ajustes</button>
+  </div>
 
   <aside id="panel" aria-label="Ajustes">
     <section>
       <h2 id="t-sonido">Sonido</h2>
-      <label class="campo">Instrumento <select id="instrumento"></select></label>
+      <label class="campo" id="c-instrumento">Instrumento <select id="instrumento"></select></label>
+      <button id="regrabar" type="button">Grabar otra vez</button>
       <div class="barras" id="barras"></div>
       <div class="botones">
         <button id="mudo" type="button" aria-pressed="false">Silenciar</button>
         <button id="solo" type="button" aria-pressed="false">Oír solo este</button>
         <button id="flota" type="button" aria-pressed="false">Flota con la corriente</button>
+        <button id="acorde" type="button" aria-pressed="false">Toca acordes</button>
+        <button id="quitar-pista" type="button">Quitar instrumento</button>
       </div>
     </section>
     <section>
       <h2>Agua</h2>
+      <fieldset class="opciones" id="ambientes"><legend>Ambiente</legend></fieldset>
       <div class="dos">
         <label class="campo">Nota base <select id="raiz"></select></label>
         <label class="campo">Escala <select id="escala"></select></label>
@@ -96,11 +114,14 @@
     <h2 id="t-archivo">Archivo</h2>
     <p>La canción se guarda sola en este navegador.</p>
     <div class="lista">
-      <button id="wav" class="principal" type="button">Exportar a WAV</button>
+      <button id="compartir" class="principal" type="button">Compartir con un enlace</button>
+      <button id="wav" type="button">Exportar a WAV</button>
       <button id="guardar" type="button">Guardar una copia</button>
       <button id="abrir" type="button">Abrir una copia</button>
       <button id="ejemplo" type="button">Cargar la canción de ejemplo</button>
       <button id="nueva" type="button">Empezar en blanco</button>
+      <button id="anterior" type="button" hidden>Volver a mi canción de antes</button>
+      <button id="guia" type="button">Guía de 20 segundos</button>
     </div>
     <details>
       <summary>Cómo funciona</summary>
@@ -109,6 +130,7 @@
         <li><b>Distancia = tiempo.</b> Más lejos de la fuente, más tarde. Cada anillo es un tiempo.</li>
         <li><b>Dirección = nota.</b> Gira alrededor del estanque y cambia la nota.</li>
         <li>Arrastra una fuente y cambiará todo su ritmo.</li>
+        <li><b>Rocas:</b> devuelven las ondas como eco. <b>Remolinos:</b> cambian el sonido de lo que tienen cerca. <b>Peces:</b> nadan y cantan la nota de donde están.</li>
         <li>Con «Gota» tocas tú: la onda suena al pasar. Con ● encendido, tus gotas se repiten.</li>
       </ul>
     </details>
@@ -116,13 +138,34 @@
       <summary>Atajos de teclado</summary>
       <dl>
         <dt>Espacio</dt><dd>Tocar o parar</dd>
-        <dt>1 a 7</dt><dd>Elegir qué pones</dd>
+        <dt>1 a 9</dt><dd>Elegir qué pones</dd>
         <dt>Suprimir</dt><dd>Quitar lo elegido</dd>
         <dt>Ctrl+Z</dt><dd>Deshacer</dd>
       </dl>
     </details>
     <button id="cerrar" type="button">Cerrar</button>
     <input id="fichero" type="file" accept=".json,application/json" hidden>
+  </dialog>
+
+  <dialog id="anadir" aria-labelledby="t-anadir">
+    <h2 id="t-anadir">Añadir un instrumento</h2>
+    <button id="voz" class="principal" type="button">Grabar tu voz o un ruido</button>
+    <h3>Melodía</h3>
+    <div class="rejilla" id="l-sintes"></div>
+    <h3>Batería</h3>
+    <div class="rejilla" id="l-baterias"></div>
+    <button id="cerrar-anadir" type="button">Cerrar</button>
+  </dialog>
+
+  <dialog id="grabadora" aria-labelledby="t-grabadora">
+    <h2 id="t-grabadora">Graba tu sonido</h2>
+    <p id="g-texto"></p>
+    <div id="g-nivel" aria-hidden="true"><i></i></div>
+    <div class="lista">
+      <button id="g-boton" class="principal" type="button">Grabar</button>
+      <button id="g-usar" type="button" hidden>Usar este sonido</button>
+      <button id="g-cerrar" type="button">Cancelar</button>
+    </div>
   </dialog>
   <script type="module" src="./main.js"></script>
 </body>
