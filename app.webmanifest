@@ -1,8 +1,8 @@
 {
   "id": "/proyecto-001/",
-  "name": "Estudio · Proyecto 001",
-  "short_name": "Estudio",
-  "description": "Haz música en el navegador: batería, piano roll, mezcla y exportación.",
+  "name": "Estanque · Proyecto 001",
+  "short_name": "Estanque",
+  "description": "Haz música con el agua: las ondas tocan lo que flota.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
