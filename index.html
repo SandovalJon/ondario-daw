@@ -14,7 +14,7 @@
 </head>
 <body>
   <header class="mandos">
-    <div class="marca"><h1>Estanque</h1><span id="version">v0.6.0</span></div>
+    <div class="marca"><h1>Estanque</h1><span id="version">v0.7.0</span></div>
     <div class="grupo transporte">
       <button id="tocar" class="principal" type="button" aria-label="Tocar" title="Tocar o parar (espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-tocar" d="M7 4.5v15l12.5-7.5z"/><path class="i-parar" d="M6 6h12v12H6z"/></svg></button>
       <button id="grabar" type="button" aria-pressed="false" aria-label="Grabar gotas" title="Grabar: las gotas que tires se repiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg></button>
@@ -35,6 +35,7 @@
   <main>
     <canvas id="escena" tabindex="0" role="application" aria-label="Estanque. N elige el siguiente objeto, flechas lo mueven, Suprimir lo quita, Intro pone uno nuevo."></canvas>
     <div id="orilla" aria-hidden="true"></div>
+    <svg id="lazo" aria-hidden="true" hidden><polygon/></svg>
     <div id="diana" aria-hidden="true" hidden></div>
     <div id="tarjeta" hidden>
       <p id="paso" aria-live="polite"></p>
@@ -52,6 +53,11 @@
       <label data-de="fuente">Cada <select id="cada"></select></label>
       <label data-de="fuente">Llega <select id="alcance"></select></label>
       <div data-de="fuente" class="toca" id="toca" role="group" aria-label="Instrumentos que mueve"></div>
+      <div data-de="grupo" class="botones">
+        <button id="g-izq" type="button" aria-label="Girar a la izquierda: baja la nota" title="Girar a la izquierda">↺</button>
+        <button id="g-der" type="button" aria-label="Girar a la derecha: sube la nota" title="Girar a la derecha">↻</button>
+        <button id="g-copiar" type="button">Duplicar</button>
+      </div>
       <button id="quitar" type="button">Quitar</button>
       <button id="soltar" type="button" aria-label="Cerrar">✕</button>
     </div>
@@ -64,6 +70,7 @@
   </div>
 
   <aside id="panel" aria-label="Ajustes">
+    <button id="estilos" class="principal" type="button">Elegir un estilo</button>
     <section>
       <h2 id="t-sonido">Sonido</h2>
       <label class="campo" id="c-instrumento">Instrumento <select id="instrumento"></select></label>
@@ -84,7 +91,9 @@
         <label class="campo">Nota base <select id="raiz"></select></label>
         <label class="campo">Escala <select id="escala"></select></label>
       </div>
+      <label class="campo">Al cambiar de escena <select id="cambio"></select></label>
       <div class="barras" id="barras-agua"></div>
+      <button id="inclinar" type="button" aria-pressed="false" hidden>Inclinar para mover el agua</button>
     </section>
     <section>
       <h2 id="t-escena">Escena A</h2>
@@ -115,6 +124,7 @@
     <p>La canción se guarda sola en este navegador.</p>
     <div class="lista">
       <button id="compartir" class="principal" type="button">Compartir con un enlace</button>
+      <button id="video" type="button">Hacer un video</button>
       <button id="wav" type="button">Exportar a WAV</button>
       <button id="guardar" type="button">Guardar una copia</button>
       <button id="abrir" type="button">Abrir una copia</button>
@@ -129,9 +139,11 @@
         <li>Las fuentes sueltan ondas. Lo que flota suena cuando le llega una.</li>
         <li><b>Distancia = tiempo.</b> Más lejos de la fuente, más tarde. Cada anillo es un tiempo.</li>
         <li><b>Dirección = nota.</b> Gira alrededor del estanque y cambia la nota.</li>
+        <li><b>Grupo:</b> rodea varias cosas con el dedo para moverlas, girarlas o duplicarlas juntas.</li>
+        <li>Para girar la vista, arrastra fuera del estanque o usa dos dedos.</li>
         <li>Arrastra una fuente y cambiará todo su ritmo.</li>
         <li><b>Rocas:</b> devuelven las ondas como eco. <b>Remolinos:</b> cambian el sonido de lo que tienen cerca. <b>Peces:</b> nadan y cantan la nota de donde están.</li>
-        <li>Con «Gota» tocas tú: la onda suena al pasar. Con ● encendido, tus gotas se repiten.</li>
+        <li>Con «Gota» tocas tú: la onda suena al pasar. Mantén el dedo para repetir, o arrastra para dejar una estela. Con ● encendido, tus gotas se repiten.</li>
       </ul>
     </details>
     <details>
@@ -139,6 +151,7 @@
       <dl>
         <dt>Espacio</dt><dd>Tocar o parar</dd>
         <dt>1 a 9</dt><dd>Elegir qué pones</dd>
+        <dt>Mayús+arrastrar</dt><dd>Rodear un grupo</dd>
         <dt>Suprimir</dt><dd>Quitar lo elegido</dd>
         <dt>Ctrl+Z</dt><dd>Deshacer</dd>
       </dl>
@@ -156,6 +169,32 @@
     <div class="rejilla" id="l-baterias"></div>
     <button id="cerrar-anadir" type="button">Cerrar</button>
   </dialog>
+
+  <dialog id="d-estilos" aria-labelledby="t-estilos">
+    <h2 id="t-estilos">Elige un estilo</h2>
+    <p>Cambia los sonidos, la mezcla y el tempo. Lo que has puesto en el agua se queda.</p>
+    <div class="rejilla" id="l-estilos"></div>
+    <label class="casilla"><input id="con-ritmo" type="checkbox"> <span id="t-ritmo"></span></label>
+    <button id="cerrar-estilos" type="button">Listo</button>
+  </dialog>
+
+  <dialog id="d-video" aria-labelledby="t-video">
+    <h2 id="t-video">Hacer un video</h2>
+    <p id="v-texto"></p>
+    <div id="v-opciones" class="lista">
+      <label class="campo">Título (opcional) <input id="v-titulo" type="text" maxlength="40" autocomplete="off"></label>
+      <fieldset class="opciones" id="v-dura"><legend>Duración</legend></fieldset>
+      <button id="v-grabar" class="principal" type="button">Grabar</button>
+    </div>
+    <div id="v-hecho" class="lista" hidden>
+      <video id="v-muestra" controls playsinline></video>
+      <button id="v-compartir" class="principal" type="button">Compartir</button>
+      <a id="v-bajar" class="boton">Descargar</a>
+      <button id="v-otro" type="button">Hacer otro</button>
+    </div>
+    <button id="v-cerrar" type="button">Cerrar</button>
+  </dialog>
+  <div id="v-estudio" hidden><output id="v-cuenta"></output><button id="v-parar" type="button">Parar</button></div>
 
   <dialog id="grabadora" aria-labelledby="t-grabadora">
     <h2 id="t-grabadora">Graba tu sonido</h2>
