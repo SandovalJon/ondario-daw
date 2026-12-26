@@ -7,6 +7,9 @@
   <meta name="description" content="Estanque: un instrumento en 3D. Pon notas en el agua y escucha cómo suenan.">
   <title>Estanque · Proyecto 001</title>
   <link rel="icon" href="./icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./iconos/icono-apple-180.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Estanque">
   <link rel="stylesheet" href="./estilo.css">
 </head>
 <body>
@@ -14,6 +17,7 @@
     <header>
       <h1>Estanque</h1>
       <p id="ayuda">Toca el agua para poner notas. Arrastra para girar.</p>
+      <p id="version">v0.3.0</p>
     </header>
     <canvas id="escena" tabindex="0" role="application" aria-label="Estanque de notas. Flechas para moverte, Intro para poner o quitar una nota."></canvas>
     <p id="lector" aria-live="polite"></p>
