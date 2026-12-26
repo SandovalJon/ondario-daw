@@ -4,43 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10201f">
-  <meta name="description" content="Estanque: un instrumento en 3D. Pon notas en el agua y escucha cómo suenan.">
-  <title>Estanque · Proyecto 001</title>
+  <meta name="description" content="Estudio: haz música en el navegador, con batería, piano roll, mezcla y exportación.">
+  <title>Estudio · Proyecto 001</title>
   <link rel="icon" href="./icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./iconos/icono-apple-180.png">
   <link rel="manifest" href="./app.webmanifest">
-  <meta name="apple-mobile-web-app-title" content="Estanque">
+  <meta name="apple-mobile-web-app-title" content="Estudio">
   <link rel="stylesheet" href="./estilo.css">
 </head>
-<body>
-  <main>
-    <header>
-      <h1>Estanque</h1>
-      <p id="ayuda">Toca el agua para poner notas. Arrastra para girar.</p>
-      <p id="version">v0.3.0</p>
-    </header>
-    <canvas id="escena" tabindex="0" role="application" aria-label="Estanque de notas. Flechas para moverte, Intro para poner o quitar una nota."></canvas>
-    <p id="lector" aria-live="polite"></p>
-  </main>
-  <section class="panel" aria-label="Controles">
-    <div class="botones">
-      <button id="tocar" class="principal" type="button">Tocar</button>
-      <button id="azar" type="button">Al azar</button>
+<body data-vista="notas">
+  <header class="mandos">
+    <div class="marca"><h1>Estudio</h1><span id="version">v0.4.0</span></div>
+    <div class="grupo transporte">
+      <button id="tocar" class="principal" type="button" aria-label="Tocar" title="Tocar o parar (espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-tocar" d="M7 4.5v15l12.5-7.5z"/><path class="i-parar" d="M6 6h12v12H6z"/></svg></button>
+      <button id="grabar" type="button" aria-pressed="false" aria-label="Grabar lo que toques" title="Grabar lo que toques"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg></button>
+      <output id="posicion" aria-label="Compás y tiempo">1.1</output>
+    </div>
+    <div class="grupo tempo">
+      <button id="menos" type="button" aria-label="Más lento">−</button>
+      <label><input id="tempo" type="number" inputmode="numeric" min="50" max="200" step="1"><span>tempo</span></label>
+      <button id="mas" type="button" aria-label="Más rápido">+</button>
+    </div>
+    <fieldset class="opciones" id="modo">
+      <legend>Qué suena</legend>
+      <label><input type="radio" name="modo" value="patron"><span>Patrón</span></label>
+      <label><input type="radio" name="modo" value="cancion"><span>Canción</span></label>
+    </fieldset>
+    <div class="grupo extra">
+      <button id="deshacer" type="button" aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="linea" d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H9"/></svg></button>
+      <button id="rehacer" type="button" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="linea" d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h5"/></svg></button>
+      <button id="menu" type="button">Archivo</button>
+    </div>
+  </header>
+
+  <canvas id="visor" aria-hidden="true"></canvas>
+
+  <section id="cancion" aria-label="Canción">
+    <div class="tabla" id="tabla"></div>
+  </section>
+
+  <div class="contexto">
+    <select id="pista" aria-label="Pista"></select>
+    <fieldset class="opciones letras" id="letras"><legend>Patrón</legend></fieldset>
+  </div>
+
+  <section id="notas" aria-label="Notas">
+    <div class="ajustes">
+      <label id="caja-largo">Largo <select id="largo"><option value="1">1/16</option><option value="2" selected>1/8</option><option value="4">1/4</option><option value="8">1/2</option><option value="16">1 compás</option></select></label>
+      <label>Fuerza <select id="fuerza"><option value="0.45">Suave</option><option value="0.8" selected>Media</option><option value="1">Fuerte</option></select></label>
+      <span class="hueco"></span>
+      <button id="copiar" type="button">Copiar</button>
+      <button id="pegar" type="button" disabled>Pegar</button>
       <button id="vaciar" type="button">Vaciar</button>
     </div>
-    <fieldset>
-      <legend>Timbre</legend>
-      <label><input type="radio" name="timbre" value="agua"><span>Agua</span></label>
-      <label><input type="radio" name="timbre" value="cristal"><span>Cristal</span></label>
-      <label><input type="radio" name="timbre" value="cuerda"><span>Cuerda</span></label>
-    </fieldset>
-    <div class="barras">
-      <label>Tempo <input id="tempo" type="range" min="50" max="180" step="1"><output></output></label>
-      <label>Brillo <input id="brillo" type="range" min="0" max="1" step="0.01"><output></output></label>
-      <label>Eco <input id="eco" type="range" min="0" max="1" step="0.01"><output></output></label>
-      <label>Volumen <input id="volumen" type="range" min="0" max="1" step="0.01"><output></output></label>
+    <div class="rodillo" id="rodillo">
+      <div class="teclas" id="teclas"></div>
+      <div class="cuadricula" id="cuadricula" tabindex="0" role="application" aria-label="Notas del patrón. Flechas para moverte, Intro para poner o quitar."></div>
     </div>
   </section>
+
+  <section id="sonido" aria-label="Sonido">
+    <label class="campo">Instrumento <select id="instrumento"></select></label>
+    <div class="barras" id="barras"></div>
+    <h2>General</h2>
+    <div class="barras" id="barras-general"></div>
+  </section>
+
+  <nav class="vistas" aria-label="Partes">
+    <button type="button" data-ir="cancion">Canción</button>
+    <button type="button" data-ir="notas">Notas</button>
+    <button type="button" data-ir="sonido">Sonido</button>
+  </nav>
+
+  <p id="aviso" role="status"></p>
+  <p id="lector" aria-live="polite"></p>
+
+  <dialog id="archivo" aria-labelledby="t-archivo">
+    <h2 id="t-archivo">Archivo</h2>
+    <p>La canción se guarda sola en este navegador.</p>
+    <div class="lista">
+      <button id="wav" class="principal" type="button">Exportar a WAV</button>
+      <button id="guardar" type="button">Guardar una copia</button>
+      <button id="abrir" type="button">Abrir una copia</button>
+      <button id="ejemplo" type="button">Cargar la canción de ejemplo</button>
+      <button id="nueva" type="button">Empezar en blanco</button>
+    </div>
+    <details>
+      <summary>Atajos de teclado</summary>
+      <dl>
+        <dt>Espacio</dt><dd>Tocar o parar</dd>
+        <dt>A W S E D F T G Y H U J K</dt><dd>Tocar el instrumento</dd>
+        <dt>Z X</dt><dd>Bajar o subir una octava</dd>
+        <dt>Ctrl+Z</dt><dd>Deshacer</dd>
+      </dl>
+    </details>
+    <p><a href="./estanque/">Ir a Estanque, la demo anterior</a></p>
+    <button id="cerrar" type="button">Cerrar</button>
+    <input id="fichero" type="file" accept=".json,application/json" hidden>
+  </dialog>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

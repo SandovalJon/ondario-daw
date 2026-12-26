@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10201f">
+  <meta name="description" content="Estanque: un instrumento en 3D. Pon notas en el agua y escucha cómo suenan.">
+  <title>Estanque · Proyecto 001</title>
+  <link rel="icon" href="../icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../iconos/icono-apple-180.png">
+  <link rel="manifest" href="../app.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Estanque">
+  <link rel="stylesheet" href="./estilo.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Estanque</h1>
+      <p id="ayuda">Toca el agua para poner notas. Arrastra para girar.</p>
+      <p id="version"><span>v0.4.0</span> · <a href="../">Ir a Estudio</a></p>
+    </header>
+    <canvas id="escena" tabindex="0" role="application" aria-label="Estanque de notas. Flechas para moverte, Intro para poner o quitar una nota."></canvas>
+    <p id="lector" aria-live="polite"></p>
+  </main>
+  <section class="panel" aria-label="Controles">
+    <div class="botones">
+      <button id="tocar" class="principal" type="button">Tocar</button>
+      <button id="azar" type="button">Al azar</button>
+      <button id="vaciar" type="button">Vaciar</button>
+    </div>
+    <fieldset>
+      <legend>Timbre</legend>
+      <label><input type="radio" name="timbre" value="agua"><span>Agua</span></label>
+      <label><input type="radio" name="timbre" value="cristal"><span>Cristal</span></label>
+      <label><input type="radio" name="timbre" value="cuerda"><span>Cuerda</span></label>
+    </fieldset>
+    <div class="barras">
+      <label>Tempo <input id="tempo" type="range" min="50" max="180" step="1"><output></output></label>
+      <label>Brillo <input id="brillo" type="range" min="0" max="1" step="0.01"><output></output></label>
+      <label>Eco <input id="eco" type="range" min="0" max="1" step="0.01"><output></output></label>
+      <label>Volumen <input id="volumen" type="range" min="0" max="1" step="0.01"><output></output></label>
+    </div>
+  </section>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

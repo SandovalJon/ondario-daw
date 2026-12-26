@@ -1,8 +1,8 @@
 {
   "id": "/proyecto-001/",
-  "name": "Estanque · Proyecto 001",
-  "short_name": "Estanque",
-  "description": "Un instrumento en 3D: pon notas en el agua y escucha cómo suenan.",
+  "name": "Estudio · Proyecto 001",
+  "short_name": "Estudio",
+  "description": "Haz música en el navegador: batería, piano roll, mezcla y exportación.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
