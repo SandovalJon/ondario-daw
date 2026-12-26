@@ -14,7 +14,7 @@
 </head>
 <body>
   <header class="mandos">
-    <div class="marca"><h1>Estanque</h1><span id="version">v0.7.0</span></div>
+    <div class="marca"><h1>Estanque</h1><span id="version">v0.7.1</span></div>
     <div class="grupo transporte">
       <button id="tocar" class="principal" type="button" aria-label="Tocar" title="Tocar o parar (espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-tocar" d="M7 4.5v15l12.5-7.5z"/><path class="i-parar" d="M6 6h12v12H6z"/></svg></button>
       <button id="grabar" type="button" aria-pressed="false" aria-label="Grabar gotas" title="Grabar: las gotas que tires se repiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg></button>
@@ -42,6 +42,7 @@
       <div class="botones" id="respuestas"></div>
     </div>
     <p id="ayuda"></p>
+    <button id="en-sala" type="button" hidden></button>
     <div id="eleccion" hidden>
       <strong id="que"></strong>
       <label data-de="pez">Canta <select id="pista-pez" aria-label="Instrumento del pez"></select></label>
@@ -124,6 +125,8 @@
     <p>La canción se guarda sola en este navegador.</p>
     <div class="lista">
       <button id="compartir" class="principal" type="button">Compartir con un enlace</button>
+      <button id="galeria" type="button" hidden>Galería de estanques</button>
+      <button id="juntos" type="button" hidden>Tocar con alguien</button>
       <button id="video" type="button">Hacer un video</button>
       <button id="wav" type="button">Exportar a WAV</button>
       <button id="guardar" type="button">Guardar una copia</button>
@@ -176,6 +179,41 @@
     <div class="rejilla" id="l-estilos"></div>
     <label class="casilla"><input id="con-ritmo" type="checkbox"> <span id="t-ritmo"></span></label>
     <button id="cerrar-estilos" type="button">Listo</button>
+  </dialog>
+
+  <dialog id="d-galeria" aria-labelledby="t-galeria">
+    <h2 id="t-galeria">Galería</h2>
+    <form id="f-publicar" class="lista">
+      <label class="campo">Título <input id="p-titulo" type="text" maxlength="40" autocomplete="off" required></label>
+      <label class="campo">Tu nombre o apodo (opcional, lo verá todo el mundo) <input id="p-nombre" type="text" maxlength="24" autocomplete="off"></label>
+      <button id="publicar" class="principal">Publicar mi estanque</button>
+    </form>
+    <p id="g-estado" role="status"></p>
+    <ul id="g-lista"></ul>
+    <button id="g-mas" type="button" hidden>Ver más</button>
+    <button id="g-cerrar-galeria" type="button">Cerrar</button>
+  </dialog>
+
+  <dialog id="d-sala" aria-labelledby="t-sala">
+    <h2 id="t-sala">Tocar con alguien</h2>
+    <div id="s-fuera">
+      <p>Los dos ven y tocan el mismo estanque, cada uno desde su aparato.</p>
+      <div class="lista">
+        <button id="s-crear" class="principal" type="button">Crear una sala con mi estanque</button>
+        <form id="f-entrar" class="lista">
+          <label class="campo">¿Te dieron un código? <input id="s-cual" type="text" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <button>Entrar</button>
+        </form>
+      </div>
+    </div>
+    <div id="s-dentro" hidden>
+      <p>Código de la sala: <strong id="s-codigo"></strong></p>
+      <div class="lista">
+        <button id="s-invitar" class="principal" type="button">Invitar con un enlace</button>
+        <button id="s-salir" type="button">Salir de la sala</button>
+      </div>
+    </div>
+    <button id="s-cerrar" type="button">Cerrar</button>
   </dialog>
 
   <dialog id="d-video" aria-labelledby="t-video">
